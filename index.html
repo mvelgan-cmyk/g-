@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Керування часом — Брейншторм ⏰</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Bagel+Fat+One&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Fredoka', sans-serif;
+    background: #fff9e8;
+    background-image: radial-gradient(circle at 85% 15%, rgba(255,193,7,0.3) 0%, transparent 35%), radial-gradient(circle at 15% 85%, rgba(124,92,231,0.2) 0%, transparent 30%);
+    min-height: 100vh; padding: 20px; color: #2d1810;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 16px; }
+  .title-pill {
+    background: #ffc107; color: white;
+    font-family: 'Bagel Fat One', sans-serif;
+    font-size: clamp(28px, 5vw, 46px);
+    display: inline-block; padding: 10px 40px; border-radius: 16px;
+    box-shadow: 0 6px 0 #c89000; letter-spacing: 1px;
+  }
+  .stars { font-size: 22px; letter-spacing: 6px; margin: 10px 0; }
+  .subtitle {
+    background: white; border: 3px solid #7c5ce7; border-radius: 12px;
+    padding: 12px 20px; font-size: clamp(15px,2vw,18px); font-weight: 600;
+    max-width: 600px; margin: 0 auto; color: #4a2a8a; line-height: 1.4;
+  }
+  .name-row {
+    background: white; padding: 14px 22px; border-radius: 18px; margin: 18px 0;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    box-shadow: 0 4px 0 #e8d090;
+  }
+  .name-row label { font-weight: 600; font-size: 17px; }
+  .name-row input {
+    flex: 1; min-width: 200px; border: 3px solid #ffe8a8; border-radius: 12px;
+    padding: 9px 14px; font-size: 16px; font-family: inherit; background: #fffaf0;
+  }
+  .name-row input:focus { outline: none; border-color: #c89000; }
+
+  .stickers {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px;
+  }
+  .sticker {
+    border-radius: 10px; padding: 12px; min-height: 120px; position: relative;
+    box-shadow: 2px 4px 8px rgba(0,0,0,0.15); transition: transform 0.15s;
+  }
+  .sticker:nth-child(4n+1) { background: #4ecdc4; transform: rotate(-1.5deg); }
+  .sticker:nth-child(4n+2) { background: #ffd93d; transform: rotate(1deg); }
+  .sticker:nth-child(4n+3) { background: #5b9bf5; transform: rotate(-0.5deg); }
+  .sticker:nth-child(4n+4) { background: #a78bfa; transform: rotate(1.5deg); }
+  .sticker:hover { transform: rotate(0) scale(1.04); z-index: 1; }
+  .sticker textarea {
+    width: 100%; height: 100%; min-height: 96px; border: none; background: transparent;
+    font-family: inherit; font-size: 14px; font-weight: 500; resize: none;
+    color: white; line-height: 1.35;
+  }
+  .sticker textarea:focus { outline: none; }
+  .sticker textarea::placeholder { color: rgba(255,255,255,0.7); font-style: italic; font-size: 13px; }
+  .sticker .x {
+    position: absolute; top: 3px; right: 6px; background: none; border: none;
+    color: white; font-weight: 700; cursor: pointer; font-size: 15px; opacity: 0;
+    transition: opacity 0.2s; padding: 0;
+  }
+  .sticker:hover .x { opacity: 0.8; }
+  .add-sticker {
+    background: rgba(255,193,7,0.15); border: 3px dashed #ffc107; border-radius: 10px;
+    padding: 12px; min-height: 120px; cursor: pointer; display: flex;
+    align-items: center; justify-content: center; font-weight: 700; color: #c89000;
+    font-size: 14px; text-align: center; transition: background 0.2s;
+  }
+  .add-sticker:hover { background: rgba(255,193,7,0.3); }
+
+  .actions { margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  button.action-btn {
+    font-family: 'Fredoka', sans-serif; font-size: 16px; font-weight: 600;
+    padding: 14px 24px; border: none; border-radius: 16px; cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s; color: white;
+  }
+  .btn-save { background: #2d8a3e; box-shadow: 0 5px 0 #1c5a28; }
+  .btn-print { background: #4a6cf7; box-shadow: 0 5px 0 #2a47c0; }
+  .btn-clear { background: #8a3422; box-shadow: 0 5px 0 #5a2010; }
+  .action-btn:hover { transform: translateY(-2px); }
+  .action-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.3); }
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(120%);
+    background: #1f3a23; color: white; padding: 14px 24px; border-radius: 14px;
+    font-weight: 600; transition: transform 0.3s; z-index: 999;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  @media print {
+    body { background: white; padding: 8mm; }
+    .actions, .add-sticker, .sticker .x { display: none; }
+    .sticker { box-shadow: none; border: 1px solid #ddd; transform: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-pill">Брейншторм</div>
+    <div class="stars">⭐ 🌟 ⭐ 🌟 ⭐</div>
+    <div class="subtitle">Напиши на стікерах, які переваги дає навичка керування часом? ⏰</div>
+  </header>
+
+  <div class="name-row">
+    <label for="name">✏️ Твоє ім'я:</label>
+    <input type="text" id="name" placeholder="Напиши тут своє ім'я та клас">
+  </div>
+
+  <div class="stickers" id="stickers"></div>
+
+  <div class="actions">
+    <button class="action-btn btn-save" onclick="downloadWork()">💾 Завантажити мою роботу</button>
+    <button class="action-btn btn-print" onclick="window.print()">🖨️ Друкувати / Зберегти PDF</button>
+    <button class="action-btn btn-clear" onclick="clearAll()">🗑️ Очистити все</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'kchasom_brainstorm_v1';
+  const HINTS = [
+    'Встигаю зробити уроки і погуляти',
+    'Менше стресу й поспіху',
+    'Більше вільного часу на хобі',
+    'Не забуваю про важливі справи',
+    'Встигаю відпочити й виспатися',
+    'Можу планувати свій день',
+    'Впиши свою ідею', 'Впиши свою ідею',
+    'Впиши свою ідею', 'Впиши свою ідею',
+    'Впиши свою ідею', 'Впиши свою ідею'
+  ];
+  let stickers = HINTS.map(() => '');
+
+  function render() {
+    const wrap = document.getElementById('stickers');
+    wrap.innerHTML = '';
+    stickers.forEach((val, i) => {
+      const div = document.createElement('div');
+      div.className = 'sticker';
+      div.innerHTML = `<button class="x" onclick="removeSticker(${i})" title="Видалити">✕</button><textarea placeholder="${HINTS[i] || 'Твоя чудова ідея тут'}" rows="4"></textarea>`;
+      const ta = div.querySelector('textarea');
+      ta.value = val;
+      ta.addEventListener('input', () => { stickers[i] = ta.value; save(); });
+      wrap.appendChild(div);
+    });
+    const add = document.createElement('div');
+    add.className = 'add-sticker';
+    add.innerHTML = '➕<br>Додати ще';
+    add.onclick = () => { stickers.push(''); save(); render(); setTimeout(() => { const t = document.querySelectorAll('.sticker textarea'); t[t.length-1]?.focus(); }, 20); };
+    wrap.appendChild(add);
+  }
+  function removeSticker(i) { stickers.splice(i,1); if(!stickers.length) stickers.push(''); save(); render(); }
+  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: document.getElementById('name').value, stickers })); }
+  function load() {
+    try { const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (d.name) document.getElementById('name').value = d.name;
+      if (Array.isArray(d.stickers)) stickers = d.stickers;
+    } catch(e) {}
+    render();
+  }
+  function showToast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
+  function downloadWork() {
+    const name = document.getElementById('name').value.trim() || 'Без імені';
+    const date = new Date().toLocaleDateString('uk-UA');
+    const filled = stickers.filter(s => s.trim());
+    let body = filled.length ? filled.map((v,i) => `   ${i+1}. ${v.trim()}`).join('\n') : '   (порожньо)';
+    const text = `БРЕЙНШТОРМ: ПЕРЕВАГИ КЕРУВАННЯ ЧАСОМ\n========================================\nУчень/учениця: ${name}\nДата: ${date}\nІдей: ${filled.length}\n\n⏰ Переваги навички керування часом:\n${body}\n`;
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob); const link = document.createElement('a');
+    const safeName = name.replace(/[^а-яА-Яa-zA-Z0-9_\-\s]/g,'').replace(/\s+/g,'_') || 'робота';
+    link.href = url; link.download = `Керування_часом_${safeName}.txt`; link.click(); URL.revokeObjectURL(url);
+    showToast('✅ Робота завантажена!');
+  }
+  function clearAll() { if(!confirm('Очистити всі ідеї?')) return; stickers = HINTS.map(()=>''); document.getElementById('name').value=''; localStorage.removeItem(STORAGE_KEY); render(); showToast('Все очищено'); }
+  document.getElementById('name').addEventListener('input', save);
+  load();
+</script>
+</body>
+</html>
